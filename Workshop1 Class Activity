@@ -24,7 +24,14 @@ var elevationVis = {
 Map.setCenter(89.12, 37.72, 3);
 Map.addLayer(elevation, elevationVis, 'Elevation');
 
+// Features
 
+// Add the protected planet data
+var protected_areas = ee.FeatureCollection("WCMC/WDPA/current/polygons");
+
+Map.addLayer(protected_areas);
+
+Map.addLayer(protected_areas, {color: 'darkgreen'}, 'Protected Areas');
 
 
 
