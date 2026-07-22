@@ -113,9 +113,16 @@ Map.addLayer(protected_areas);
 
 Map.addLayer(protected_areas, {color: 'darkgreen'}, 'Protected Areas');
 
+// WORKSHOP 2
 
+print('No of protected areas:', protected_areas.size());
 
+// = 307,004 protected areas
 
+// Metadata filters
+
+print(protected_areas);
+print(protected_areas.first);
 
 
 
