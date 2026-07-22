@@ -3,10 +3,10 @@ var image2 = ee.Image("USGS/SRTMGL1_003");
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
 
 // Import a single image
-var srtm = ee.Image('USGS/SRTMGL1_003');
+var srtm = ee.Image("NASA/ASTER_GED/AG100_003")
 
 // Visualize it
-Map.addLayer(srtm, {min: 0, max: 3000, palette: ['blue', 'green', 'yellow', 'brown', 'white']}, 'SRTM Elevation');
+Map.addLayer(srtm, {min: 0, max: 3000, palette: ['blue', 'green', 'yellow', 'brown', 'white']}, 'SRTM ');
 
 // Center the map on it
 Map.centerObject(srtm, 4);
@@ -14,7 +14,7 @@ Map.centerObject(srtm, 4);
 // Get a FeatureCollection
 var countries = ee.FeatureCollection('USDOS/LSIB_SIMPLE/2017');
 
-// Pull out a single feature (e.g., Australia)
+// Pull out a single feature (Australia)
 var australia = ee.Feature(countries.filter(ee.Filter.eq('country_na', 'Australia')).first());
 
 // Visualize it
