@@ -5,6 +5,11 @@ var image2 = ee.Image("USGS/SRTMGL1_003");
 // Import a single image
 var dataset = ee.Image("NASA/ASTER_GED/AG100_003")
 
+Map.addLayer(dataset);
+
+Map.addLayer(dataset, {min: 0, max: 5000}, 'custom visualization');
+
+// Set up visualisation parameters
 var elevation = dataset.select('elevation');
 var elevationVis = {
   min: -15.0,
