@@ -76,9 +76,9 @@ print(yearList)
 
 Map.setOptions('SATELLITE')
 
-var snazzy = require("users/aazuspan/snazzy:styles");
-snazzy.addStyle("https://snazzymaps.com/style/48750/blank-map",
-"Blank");
+// var snazzy = require("users/aazuspan/snazzy:styles");
+// snazzy.addStyle("https://snazzymaps.com/style/48750/blank-map",
+// "Blank");
 
 Map.setCenter(174.0638, -39.298, 11);
 
@@ -88,17 +88,17 @@ Map.setCenter(174.0638, -39.298, 11);
 var dataset = ee.Image("CGIAR/SRTM90_V4");
 print(dataset); // look at the data properties
 
-Map.addLayer(dataset);
+// Map.addLayer(dataset);
 
-Map.addLayer(dataset, {min: 0, max: 2500}, 'custom visualization');
+// Map.addLayer(dataset, {min: 0, max: 2500}, 'custom visualization');
 
-Map.addLayer(image, {min: 0, max: 2500, palette: ['blue', 'green', 'red']}, 'custom palette');
+// Map.addLayer(image, {min: 0, max: 2500, palette: ['blue', 'green', 'red']}, 'custom palette');
 
 // Set up visualisation parameters
 var elevationVis = {
   min: 0,
   max: 2500,
-  palette: ['0000ff', '00ffff', 'ffff00', 'ff0000', 'ffffff']
+  // palette: ['0000ff', '00ffff', 'ffff00', 'ff0000', 'ffffff']
 };
 
 // Add the data layer to the map
@@ -109,9 +109,9 @@ Map.addLayer(dataset, elevationVis, 'Elevation');
 // Add the protected planet data
 var protected_areas = ee.FeatureCollection("WCMC/WDPA/current/polygons");
 
-Map.addLayer(protected_areas);
+//Map.addLayer(protected_areas);
 
-Map.addLayer(protected_areas, {color: 'darkgreen'}, 'Protected Areas');
+//Map.addLayer(protected_areas, {color: 'darkgreen'}, 'Protected Areas');
 
 // WORKSHOP 2
 
@@ -121,8 +121,168 @@ print('No of protected areas:', protected_areas.size());
 
 // Metadata filters
 
-print(protected_areas);
-print(protected_areas.first);
+//print(protected_areas);
+print('First PA', protected_areas.first());
+print('First 5 PAs', protected_areas.limit(5));
+
+// Filter only for level II protected areas
+var iucn_pa = protected_areas.filter(ee.Filter.eq('IUCN_CAT', 'II'));
+//Map.addLayer(iucn_pa, {color: 'yellow'}, 'National Parks');
+
+// Filter date
+var iucn_pre1980 = protected_areas.filter(ee.Filter.lte('STATUS_YR', 1980));
+//Map.addLayer(iucn_pa, {color: 'white'}, 'PAs in 1980');
+
+// Spatial filters
+
+// Import countries
+var countries = ee.FeatureCollection("USDOS/LSIB_SIMPLE/2017");
+
+print('Countries', countries);
+//Map.addLayer(countries);
+
+// NZ only
+var nz = countries.filter(ee.Filter.equals('country_na', 'New Zealand'));
+print(nz);
+//Map.addLayer(nz);
+
+// Spatial filter PAs only in NZ
+var nz_pas = protected_areas.filter(ee.Filter.bounds(nz));
+print('Number of PAs in NZ', nz_pas.site);
+
+// add them to map in differnet colour
+//Map.addLayer(nz_pas, {color: 'yellow'}, 'NZ PAs only');
+
+// Link them all into one statement 
+var nz_national_parks = protected_areas
+    .filter(ee.Filter.eq('IUCN_CAT', 'II'))
+    .filter(ee.Filter.bounds(nz));
+    
+print('Number of National Parks in NZ:', nz_national_parks.size());
+
+
+// COMPUTATION IN EARTH ENGINE
+
+// Comment out Map.addLayer out (except the SRTM part)
+
+print('Dataset', dataset);
+
+// Computation
+print('Dataset', dataset);
+var srtm_fixed = dataset.add(100);
+Map.addLayer(srtm_fixed, elevationVis, 'fixed srtm');
+
+// Thresholding images
+// find pixels that are greater than a certian elevation threshold
+var elevGt1500 = dataset.gt(1500);
+Map.addLayer(elevGt1500); // Binary white == true
+
+// mask out every value that is 0
+var elevGt1500 = dataset.gt(1500).selfMask();
+Map.addLayer(elevGt1500);
+
+// make it look nice and labled accordingly
+Map.addLayer(elevGt1500.selfMask(), {palette:'fuchsia'}, 'gt 1500m', true, 0.7);
+
+// Complex image functions
+
+//Apply complex algoithm 
+var terrain = ee.Terrain.products(dataset);
+print('terrain', terrain);
+
+// Make images from the bands we are interested in
+var slope = terrain.select(['slope']);
+var hillshade = terrain.select(['hillshade']);
+Map.addLayer(hillshade);
+Map.addLayer(slope, {palette: ['white', 'darkred', 'black'], min:0, max:45}, 'slope');
+
+// Region reducers
+
+// Find Taranaki NP
+var taranaki = protected_areas.filter(ee.Filter.eq('NAME', 'Egmont National Park'));
+Map.addLayer(taranaki, {color: 'orange'}, 'Mt Taranaki');
+
+// Apply a spatial reducer to estimate mean slope
+var slopeOutput = slope.reduceRegion({
+  reducer: ee.Reducer.mean(),
+  geometry: taranaki,
+  scale:90
+})
+
+print('slopeOutput', slopeOutput)
+// slope = 10.036223266342436
+
+// Try clipping to see if it's any different
+var taranakiSlope = slope.clip(taranaki)
+Map.addLayer (taranakiSlope, {palette: ['white', 'darkred', 'black'], min:0, max:45}, 'taranaki slope');
+
+var slopeOutput2 = taranakiSlope.reduceRegion({
+  reducer: ee.Reducer.mean(),
+  geometry: taranaki,
+  scale:90
+})
+
+print('slopeOutput2', slopeOutput2)
+// slope = 10.036223266342436
+
+// Use reduce regions with a differnet reducer (max)
+var elevOutput_Max = dataset.reduceRegion({
+  reducer: ee.Reducer.max(),
+  geometry: taranaki,
+  scale:90
+})
+
+print('elevOutput_Max', elevOutput_Max);
+// Max elevation: 2484m
+
+// Use reduce regions with a differnet reducer (min)
+var elevOutput_Min = dataset.reduceRegion({
+  reducer: ee.Reducer.min(),
+  geometry: taranaki,
+  scale:90
+})
+
+print('elevOutput_Min', elevOutput_Min);
+// Min elevation: 108m
+
+
+// Use reduce regions with a differnet reducer
+var elevOutput_MinMax = dataset.reduceRegion({
+  reducer: ee.Reducer.minMax(),
+  geometry: taranaki,
+  scale:90
+})
+
+print('elevOutput_MinMax', elevOutput_MinMax);
+// elevation_max: 2484 & elevation_min: 108
+
+// Get area of >1500m
+var areaGt1500m = elevGt1500
+  .multiply(ee.Image.pixelArea())
+  .reduceRegion({
+    reducer: ee.Reducer.sum(),
+    geometry: taranaki,
+    scale:90
+  })
+  
+print('The area of Taranaki above 1500 (m2)', areaGt1500m)
+// 11474443.340820312m2
+
+print('The area of Taranaki above 1500 (km2)', ee.Number(areaGt1500m.get('elevation')).divide(1000 * 1000))
+// 11.474443340820313km2
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
