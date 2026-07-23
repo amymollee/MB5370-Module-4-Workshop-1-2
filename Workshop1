@@ -113,7 +113,16 @@ var protected_areas = ee.FeatureCollection("WCMC/WDPA/current/polygons");
 
 //Map.addLayer(protected_areas, {color: 'darkgreen'}, 'Protected Areas');
 
-// WORKSHOP 2
+
+
+
+//**************************************//
+// MB5370 Earth Engine Module: Workshop 2
+//**************************************//
+
+
+
+
 
 print('No of protected areas:', protected_areas.size());
 
