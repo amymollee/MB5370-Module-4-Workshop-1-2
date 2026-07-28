@@ -121,9 +121,6 @@ var protected_areas = ee.FeatureCollection("WCMC/WDPA/current/polygons");
 //**************************************//
 
 
-
-
-
 print('No of protected areas:', protected_areas.size());
 
 // = 307,004 protected areas
