@@ -47,16 +47,92 @@ print('nightlight 2000 processed', nl_2000);
 print('nightlight 2013 processed', nl_2013);
 
 var nighttimeLightsVis = {
-  min: 0,
-  max: 63,
+  min: 5,
+  max: 60,
   palette: ['000000', 'ffffff']
 };
 
 Map.addLayer(nl_2000, nighttimeLightsVis, 'Nighttime Lights 2000');
 Map.addLayer(nl_2013, nighttimeLightsVis, 'Nighttime Lights 2013');
 
-
+// Add grid
 var grid = ee.FeatureCollection('users/murrnick/mb5370/worldgrid_2deg');
-print(grid, 'grid')
+// print(grid, 'grid');
+print('first 5 grid', grid.limit(5));
+
+Map.addLayer(grid, {color: 'white'}, 'grid', false, 0.4);
+
+// Import a coastline
+var coast = ee.FeatureCollection('projects/UQ_intertidal/dataMasks/naturalEarthCoastline_v1');
+print('coast', coast);
+
+Map.addLayer(coast, {color: 'white'}, 'coast');
+
+// 
+var coastgrid = grid
+.filter(ee.Filter.bounds(coast));
+Map.addLayer(coastgrid,{color: 'blue'}, 'coastgrid');
+
+
+
+//var coast_ecoregions = ecoregions.x
+//.filter(ee.Filter.bounds(coast))
+//.filter(ee.Filter.bounds(geometry));
+//Map.addLayer(coast_ecoregions, {color: 'firebrick'}, 'coastal ecoregions');
+
+var pop_change = population_2015
+.subtract(population_2000)
+.clip(coastgrid);
+Map.addLayer(pop_change, {palette: ['red', 'purple', 'lime'], min: -500, max: 500}, 'pop_change', true, 0.9);
+
+var nl_change = nl_2013
+.subtract(nl_2000)
+.clip(coastgrid);
+Map.addLayer(nl_change, {palette: ['red', 'purple', 'lime'], min: -50, max: 50}, 'nl_change', true, 0.9);
+
+
+// Average change in population per ecoregion
+var pop_changePerEcoregion = pop_change.reduceRegions({
+  collection: coastgrid,
+  reducer: ee.Reducer.mean(),
+  scale: 1000,
+});
+
+// Average change in nightlights per ecoregion
+var nl_changePerEcoregion = nl_change.reduceRegions({
+  collection: coastgrid,
+  reducer: ee.Reducer.mean(),
+  scale: 1000,
+});
+
+print('nl_changePerEcoregion',nl_changePerEcoregion.first());
+
+//Export the result
+// Export the result to asset
+Export.table.toAsset({
+  collection: pop_changePerEcoregion,
+  description: 'export_pop_toAsset',
+  assetId: 'pop_changePerEcoregion'
+});
+
+Export.table.toAsset({
+  collection: nl_changePerEcoregion,
+  description: 'export_nl_toAsset',
+  assetId: 'nl_changePerEcoregion'
+});
+
+// Visualise your data
+//var pop_result = ee.FeatureCollection('jbfbfcjbdjs');
+//Map.addLayer(pop_result);
+//print(pop.result);
+
+//print(pop.result.sort())
+
+
+
+
+
+
+
 
 
