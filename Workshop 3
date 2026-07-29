@@ -122,17 +122,40 @@ Export.table.toAsset({
 });
 
 // Visualise your data
-//var pop_result = ee.FeatureCollection('jbfbfcjbdjs');
-//Map.addLayer(pop_result);
-//print(pop.result);
+var pop_result = ee.FeatureCollection('jbfbfcjbdjs');
+Map.addLayer(pop_result);
+print(pop.result);
 
-//print(pop.result.sort())
-
-
+print(pop.result.sort().limit(5));
 
 
+// Visualise your data
+var nl_result = ee.FeatureCollection('jbfbfcjbdjs');
+Map.addLayer(nl_result);
+print(nl.result);
+
+print(nl.result.sort().limit(5));
 
 
+// Visualise result pop
+var empty = ee.Image().byte();
+var palette = ['green', 'yellow', 'orange', 'red'];
+var popChangePerEcoregion = emty.paint({
+  featureCollection: pop_result,
+  color: 'mean'
+});
+
+Map.addLayer(popChangePerEcoregion, {max: 112, palette: palette},
+'popChange_result');
 
 
+// Visualise result nl
+var empty = ee.Image().byte();
+var palette = ['green', 'yellow', 'orange', 'red'];
+var nlChangePerEcoregion = emty.paint({
+  featureCollection: nl_result,
+  color: 'mean'
+});
 
+Map.addLayer(nlChangePerEcoregion, {max: 112, palette: palette},
+'nlChange_result');
