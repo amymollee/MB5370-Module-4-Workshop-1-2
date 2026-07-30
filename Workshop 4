@@ -1,19 +1,66 @@
+/**** Start of imports. If edited, may not auto-convert in the playground. ****/
+var OrpheusIsland = /* color: #98ff00 */ee.Geometry.Point([146.49004973171353, -18.613394090230997]),
+    HeronIsland = /* color: #ffc82d */ee.Geometry.Point([151.91324629926683, -23.442608312603237]),
+    HamiltonIsland = /* color: #00ffff */ee.Geometry.Point([148.95709331197577, -20.346805701010286]),
+    LizardIsland = /* color: #bf04c2 */ee.Geometry.Point([145.44676941127437, -14.667856418053848]),
+    DaydreamIsland = /* color: #ff0000 */ee.Geometry.Point([148.81494447002643, -20.253071200329252]),
+    OneTreeIsland = /* color: #00ff00 */ee.Geometry.Point([152.0913392920047, -23.506757881858427]),
+    CoralBay = /* color: #0000ff */ee.Geometry.Point([113.7677368894255, -23.142752903132546]),
+    Kimberley = /* color: #999900 */ee.Geometry.Point([123.00722066475974, -16.456873783145316]),
+    LowIsles = /* color: #009999 */ee.Geometry.Point([145.55999601193176, -16.384663750868317]),
+    SavilleKent = /* color: #ff00ff */ee.Geometry.Point([113.78325294303676, -28.70906974728428]),
+    image = ee.Image("ACA/reef_habitat/v2_0");
+/***** End of imports. If edited, may not auto-convert in the playground. *****/
 //**************************************//
 // MB5370 Earth Engine Module: Workshop 4
 //**************************************//
 
+// GLobal Variables
+var distance = 800; // meters we are allowed to snorkel from the station
+
+// Navigate to location
+Map.setOptions('SATELLITE')
+
+// Heron Island
+Map.setCenter(151.914, -23.441, 17)
+
+// Orpheus Island
+Map.setCenter(146.499, -18.634, 17);
+
+// Hamilton Island
+Map.setCenter(148.957, -20.346, 17);
+
+// Lizard Island
+Map.setCenter(145.446, -14.667, 17);
+
+// Daydream Island
+Map.setCenter(148.815, -20.251, 17);
+
+// One Tree Island 
+Map.setCenter(152.091, -23.508, 17);
+
+// Coral Bay
+Map.setCenter(113.776, -23.144, 17);
+
+// Kimberley
+Map.setCenter(123.009, -16.453, 17);
+
+// Low Isles
+Map.setCenter(145.563, -16.388, 17);
+
+// Saville-Kent Centre
+Map.setCenter(113.784, -28.715, 17);
+
+var field_stations = ee.FeatureCollection([HeronIsland, OrpheusIsland, 
+HamiltonIsland, LizardIsland, DaydreamIsland, OneTreeIsland, CoralBay, Kimberley,
+LowIsles, SavilleKent]);
+print(field_stations, 'field stations');
 
 
+var aca = ee.Image("ACA/reef_habitat/v2_0");
+print(aca, 'aca');
 
-
-
-
-
-
-
-
-
-
+Map.addLayer
 
 
 
