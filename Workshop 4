@@ -143,16 +143,8 @@ var cleaner = function(feature) {
   return feature.set(clean);
 };
 
-var cleaned_result = area.out.map(cleaner).sort('area_km2', false)
-print(cleaned_result, 'cleaned')
-
-// Export 
-Export.table.toDrive({
-  collection: cleaned_result,
-  description: 'exportToDrive',
-  fileNamePrefix: 'research_stations_SP2_2026',
-  fileFormat: 'csv'
-});
+var cleaned_result = area.out.map(cleaner).sort('area_km2', false);
+print(cleaned_result, 'cleaned');
 
 
 
