@@ -1,14 +1,54 @@
 /**** Start of imports. If edited, may not auto-convert in the playground. ****/
-var OrpheusIsland = /* color: #98ff00 */ee.Geometry.Point([146.49004973171353, -18.613394090230997]),
-    HeronIsland = /* color: #ffc82d */ee.Geometry.Point([151.91324629926683, -23.442608312603237]),
-    HamiltonIsland = /* color: #00ffff */ee.Geometry.Point([148.95709331197577, -20.346805701010286]),
-    LizardIsland = /* color: #bf04c2 */ee.Geometry.Point([145.44676941127437, -14.667856418053848]),
-    DaydreamIsland = /* color: #ff0000 */ee.Geometry.Point([148.81494447002643, -20.253071200329252]),
-    OneTreeIsland = /* color: #00ff00 */ee.Geometry.Point([152.0913392920047, -23.506757881858427]),
-    CoralBay = /* color: #0000ff */ee.Geometry.Point([113.7677368894255, -23.142752903132546]),
-    Kimberley = /* color: #999900 */ee.Geometry.Point([123.00722066475974, -16.456873783145316]),
-    LowIsles = /* color: #009999 */ee.Geometry.Point([145.55999601193176, -16.384663750868317]),
-    SavilleKent = /* color: #ff00ff */ee.Geometry.Point([113.78325294303676, -28.70906974728428]),
+var OrpheusIsland = /* color: #98ff00 */ee.Feature(
+        ee.Geometry.Point([146.49004973171353, -18.613394090230997]),
+        {
+          "system:index": "0"
+        }),
+    HeronIsland = /* color: #ffc82d */ee.Feature(
+        ee.Geometry.Point([151.91324629926683, -23.442608312603237]),
+        {
+          "system:index": "0"
+        }),
+    HamiltonIsland = /* color: #00ffff */ee.Feature(
+        ee.Geometry.Point([148.95709331197577, -20.346805701010286]),
+        {
+          "system:index": "0"
+        }),
+    LizardIsland = /* color: #bf04c2 */ee.Feature(
+        ee.Geometry.Point([145.44676941127437, -14.667856418053848]),
+        {
+          "system:index": "0"
+        }),
+    DaydreamIsland = /* color: #ff0000 */ee.Feature(
+        ee.Geometry.Point([148.81494447002643, -20.253071200329252]),
+        {
+          "system:index": "0"
+        }),
+    OneTreeIsland = /* color: #00ff00 */ee.Feature(
+        ee.Geometry.Point([152.0913392920047, -23.506757881858427]),
+        {
+          "system:index": "0"
+        }),
+    CoralBay = /* color: #0000ff */ee.Feature(
+        ee.Geometry.Point([113.7677368894255, -23.142752903132546]),
+        {
+          "system:index": "0"
+        }),
+    Kimberley = /* color: #999900 */ee.Feature(
+        ee.Geometry.Point([123.00722066475974, -16.456873783145316]),
+        {
+          "system:index": "0"
+        }),
+    LowIsles = /* color: #009999 */ee.Feature(
+        ee.Geometry.Point([145.55999601193176, -16.384663750868317]),
+        {
+          "system:index": "0"
+        }),
+    SavilleKent = /* color: #ff00ff */ee.Feature(
+        ee.Geometry.Point([113.78325294303676, -28.70906974728428]),
+        {
+          "system:index": "0"
+        }),
     image = ee.Image("ACA/reef_habitat/v2_0");
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
 //**************************************//
@@ -56,12 +96,63 @@ HamiltonIsland, LizardIsland, DaydreamIsland, OneTreeIsland, CoralBay, Kimberley
 LowIsles, SavilleKent]);
 print(field_stations, 'field stations');
 
-
-var aca = ee.Image("ACA/reef_habitat/v2_0");
+// import Allen Coral Atlas
+var aca = ee.Image("ACA/reef_habitat/v2_0")
+  .select('benthic');
+  
 print(aca, 'aca');
 
-Map.addLayer
+var coral = aca
+  .eq(15)
+  .selfMask();
+  
+Map.addLayer(coral, {palette: ['pink']}, 'coral only');
+  
+// Make a buffer
+var station_buffer = ee.Feature(field_stations.first());
 
+// Function that applies buffer
+var bufferer = function(feature) {
+  var buffered = feature.buffer(800);
+  return buffered;
+};
+
+var out = field_stations.map(bufferer);
+print(out, 'out');
+Map.addLayer(out, {color: 'yellow'}, 'buffererer');
+
+var area_pixels = ee.Image(ee.Image.pixelArea()).updateMask(coral);
+
+
+var area_out = area_pixels.reduceRegions({
+  reducer: ee.Reducer.sum(),
+  collection: out,
+  scale: 5
+});
+
+print(area_out, 'area_out');
+
+// Clean it up
+var cleaner = function(feature) {
+  var clean = {
+    station_name: feature.get('Field_Station'),
+    area_m2: ee.Number(feature.get('sum')),
+    area_km2: ee.Number(feature.get('sum')).divide(1000*1000),
+    analyst: Amy
+  };
+  return feature.set(clean);
+};
+
+var cleaned_result = area.out.map(cleaner).sort('area_km2', false)
+print(cleaned_result, 'cleaned')
+
+// Export 
+Export.table.toDrive({
+  collection: cleaned_result,
+  description: 'exportToDrive',
+  fileNamePrefix: 'research_stations_SP2_2026',
+  fileFormat: 'csv'
+});
 
 
 
