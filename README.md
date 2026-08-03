@@ -1,4 +1,4 @@
-# Module 4 Workshops
+# MB5370 Module 4 Workshops
 
 Module 4 introduces geospatial analysis using Google Earth Engine, progressing from foundational JavaScript and platform skills through guided problem-based case studies.
 
